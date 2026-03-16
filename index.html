@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>365 Available - Dashboard</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0a1628;color:#fff;min-height:100vh}
+body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse at 20% 50%,rgba(0,255,65,.03) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(0,212,255,.03) 0%,transparent 50%);pointer-events:none;z-index:0}
+#login-screen{position:fixed;top:0;left:0;right:0;bottom:0;background:#0a1628;display:flex;align-items:center;justify-content:center;z-index:1000;transition:opacity .4s,transform .4s}
+#login-screen.hidden{opacity:0;transform:scale(1.02);pointer-events:none}
+.login-box{text-align:center;max-width:440px;width:90%;padding:48px 36px;background:linear-gradient(145deg,#0d1f35,#0a1628);border:1px solid #1a2a40;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.login-box .logo{font-size:36px;font-weight:800;color:#00ff41;margin-bottom:6px}.login-box .logo span{color:#fff}
+.login-box .subtitle{color:#667788;font-size:14px;margin-bottom:32px}
+.login-box input[type="email"]{width:100%;padding:16px 20px;border:2px solid #1a2a40;border-radius:12px;background:#0a1628;color:#fff;font-size:15px;outline:none;transition:border-color .25s}
+.login-box input:focus{border-color:#00ff41}.login-box input::placeholder{color:#445566}
+.login-btn{width:100%;padding:16px;margin-top:16px;border:none;border-radius:12px;background:linear-gradient(135deg,#00ff41,#00cc33);color:#000;font-size:16px;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,255,65,.3)}
+.login-error{color:#ff4444;font-size:13px;margin-top:12px;display:none}
+.top-nav{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:20px 32px;border-bottom:1px solid #1a2a40;background:rgba(10,22,40,.85);backdrop-filter:blur(10px);flex-wrap:wrap;gap:12px}
+.nav-brand{font-size:22px;font-weight:800;color:#00ff41}.nav-brand span{color:#fff}
+.nav-right{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.user-email{color:#667788;font-size:13px}.user-email strong{color:#aabbcc}
+.admin-badge{background:linear-gradient(135deg,#ff9500,#ff6a00);color:#000;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;text-transform:uppercase}
+.nav-btn{padding:8px 18px;border-radius:8px;border:1px solid #1a2a40;background:transparent;color:#8899aa;font-size:13px;cursor:pointer;transition:all .2s}
+.nav-btn:hover{border-color:#334;color:#fff;background:#1a2a40}
+.nav-btn.admin-btn{border-color:#ff9500;color:#ff9500}.nav-btn.admin-btn:hover{background:rgba(255,149,0,.1)}
+#dashboard{position:relative;z-index:1;display:none}
+.dashboard-header{text-align:center;padding:48px 24px 12px}
+.dashboard-header h1{font-size:32px;font-weight:700;margin-bottom:8px}.dashboard-header p{color:#667788;font-size:15px}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;padding:32px;max-width:1200px;margin:0 auto}
+.card{position:relative;background:linear-gradient(145deg,#0d1f35,#0a1628);border:1px solid #1a2a40;border-radius:16px;padding:32px 28px;cursor:pointer;transition:all .3s;overflow:hidden;text-decoration:none;display:block}
+.card:hover{transform:translateY(-6px);box-shadow:0 12px 40px rgba(0,0,0,.4);border-color:#2a3a50}
+.card.locked{opacity:.45;cursor:not-allowed;filter:grayscale(.3)}.card.locked:hover{transform:none;box-shadow:none}
+.card-icon{font-size:40px;margin-bottom:16px}.card-title{font-size:20px;font-weight:700;color:#fff;margin-bottom:8px}
+.card-desc{color:#667788;font-size:13px;line-height:1.5;margin-bottom:20px}
+.card-status{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.card-status .dot{width:8px;height:8px;border-radius:50%}
+.card-lock{display:none;position:absolute;top:16px;right:16px;font-size:20px}.card.locked .card-lock{display:block}
+#admin-modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:500;align-items:center;justify-content:center}
+#admin-modal.active{display:flex}
+.admin-panel{background:#0d1f35;border:1px solid #1a2a40;border-radius:20px;width:90%;max-width:700px;max-height:85vh;overflow-y:auto;padding:36px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.admin-panel h2{color:#ff9500;font-size:22px;margin-bottom:4px}
+.admin-subtitle{color:#667788;font-size:13px;margin-bottom:28px}
+.admin-page-section{background:#0a1628;border:1px solid #1a2a40;border-radius:12px;padding:20px;margin-bottom:16px}
+.admin-page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.admin-page-title{font-size:16px;font-weight:700}
+.admin-email-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.email-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:#1a2a40;border-radius:20px;font-size:12px;color:#aabbcc}
+.email-chip .remove-email{cursor:pointer;color:#ff4444;font-weight:700;font-size:14px}.email-chip .remove-email:hover{color:#ff6666}
+.admin-add-row{display:flex;gap:8px}
+.admin-add-row input{flex:1;padding:10px 14px;border:1px solid #1a2a40;border-radius:8px;background:#0d1f35;color:#fff;font-size:13px;outline:none}
+.admin-add-row input:focus{border-color:#00ff41}.admin-add-row input::placeholder{color:#445566}
+.admin-add-btn{padding:10px 20px;border:none;border-radius:8px;background:#00ff41;color:#000;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.admin-add-btn:hover{background:#00cc33}
+.admin-close-btn{display:block;width:100%;padding:14px;margin-top:20px;border:1px solid #1a2a40;border-radius:12px;background:transparent;color:#8899aa;font-size:14px;cursor:pointer}
+.admin-close-btn:hover{background:#1a2a40;color:#fff}
+.admin-note{background:rgba(255,149,0,.08);border:1px solid rgba(255,149,0,.2);border-radius:10px;padding:14px 18px;margin-bottom:24px;font-size:13px;color:#cc8800;line-height:1.5}
+.admin-note strong{color:#ff9500}
+.export-section{margin-top:24px;padding-top:20px;border-top:1px solid #1a2a40}.export-section h3{color:#aabbcc;font-size:15px;margin-bottom:12px}
+.export-btn{padding:12px 24px;border:none;border-radius:10px;background:linear-gradient(135deg,#ff9500,#ff6a00);color:#000;font-weight:700;font-size:14px;cursor:pointer;transition:transform .15s}
+.export-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(255,149,0,.3)}
+.export-output{margin-top:12px;padding:16px;background:#0a1628;border:1px solid #1a2a40;border-radius:10px;font-family:monospace;font-size:11px;color:#00ff41;white-space:pre-wrap;word-break:break-all;max-height:200px;overflow-y:auto;display:none}
+.footer{text-align:center;padding:40px 24px;color:#334455;font-size:12px}
+@media(max-width:600px){.top-nav{padding:16px 20px}.cards-grid{padding:20px;gap:16px}.dashboard-header h1{font-size:24px}.admin-panel{padding:24px}}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#0a1628}::-webkit-scrollbar-thumb{background:#1a2a40;border-radius:3px}
+</style>
+</head>
+<body>
+<div id="login-screen">
+<div class="login-box">
+<div class="logo">365 <span>Available</span></div>
+<div class="subtitle">Business Intelligence Dashboard</div>
+<input type="email" id="login-email" placeholder="Enter your email to continue" autofocus>
+<button class="login-btn" id="login-btn">Continue</button>
+<div class="login-error" id="login-error">Please enter a valid email address</div>
+</div>
+</div>
+<div id="dashboard">
+<nav class="top-nav">
+<div class="nav-brand">365 <span>Available</span></div>
+<div class="nav-right">
+<span class="user-email">Logged in as <strong id="display-email"></strong></span>
+<span class="admin-badge" id="admin-badge" style="display:none">Admin</span>
+<button class="nav-btn admin-btn" id="admin-panel-btn" style="display:none" onclick="openAdmin()">Manage Access</button>
+<button class="nav-btn" onclick="handleLogout()">Log Out</button>
+</div>
+</nav>
+<div class="dashboard-header">
+<h1>Welcome back</h1>
+<p>Select a tool to get started</p>
+</div>
+<div class="cards-grid" id="cards-grid"></div>
+<div class="footer">365 Available - Internal Business Dashboard</div>
+</div>
+<div id="admin-modal">
+<div class="admin-panel">
+<h2>Access Management</h2>
+<p class="admin-subtitle">Control which email addresses can access each page</p>
+<div class="admin-note"><strong>How it works:</strong> Add or remove email addresses for each page below. Changes are saved in your browser. Click Export Config to update your repo.</div>
+<div id="admin-page-sections"></div>
+<div class="export-section">
+<h3>Export Updated Config</h3>
+<button class="export-btn" onclick="exportConfig()">Copy Config to Clipboard</button>
+<div class="export-output" id="export-output"></div>
+</div>
+<button class="admin-close-btn" onclick="closeAdmin()">Close</button>
+</div>
+</div>
+<script>
+const ACCESS_CONFIG={admins:["ankit03sethi@gmail.com"],pages:{"profit-and-loss":{title:"Profit & Loss",description:"Payment data dashboard with detailed P&L analysis",icon:"\u{1F4CA}",color:"#00ff41",url:"https://365available.com/profit-and-loss/",allowedEmails:["ankit03sethi@gmail.com"]},"daily-pricing-analysis":{title:"Daily Pricing Analysis",description:"Financial data analysis across 120K+ rows of pricing data",icon:"\u{1F4B0}",color:"#00d4ff",url:"https://365available.com/daily-pricing-analysis/",allowedEmails:["ankit03sethi@gmail.com"]},"skuwise":{title:"SKU Wise",description:"SKU-level dashboard for inventory and product tracking",icon:"\u{1F4E6}",color:"#ff9500",url:"https://365available.com/skuwise/",allowedEmails:["ankit03sethi@gmail.com"]},"scanner":{title:"Order Scanner",description:"Scan and track orders across Ekart, Valmo & more",icon:"\u{1F50D}",color:"#00ff41",url:"https://365available.com/scanner/",allowedEmails:["ankit03sethi@gmail.com"]}}};
+function getLoggedInEmail(){return localStorage.getItem("365_user_email")||null}
+function setLoggedInEmail(e){localStorage.setItem("365_user_email",e.toLowerCase().trim())}
+function logoutUser(){localStorage.removeItem("365_user_email")}
+function isAdmin(e){return e?ACCESS_CONFIG.admins.includes(e.toLowerCase().trim()):false}
+function hasAccess(e,k){if(!e)return false;e=e.toLowerCase().trim();if(isAdmin(e))return true;const p=ACCESS_CONFIG.pages[k];if(!p)return false;if(p.allowedEmails.includes("*"))return true;return p.allowedEmails.includes(e)}
+let currentEmail=getLoggedInEmail();
+let workingConfig=JSON.parse(JSON.stringify(ACCESS_CONFIG));
+function init(){if(currentEmail){showDashboard()}else{document.getElementById("login-screen").style.display="flex";document.getElementById("dashboard").style.display="none"}}
+document.getElementById("login-btn").addEventListener("click",handleLogin);
+document.getElementById("login-email").addEventListener("keydown",function(e){if(e.key==="Enter")handleLogin()});
+function handleLogin(){const input=document.getElementById("login-email");const email=input.value.toLowerCase().trim();const error=document.getElementById("login-error");if(!email||!email.includes("@")||!email.includes(".")){error.style.display="block";input.style.borderColor="#ff4444";return}error.style.display="none";input.style.borderColor="#00ff41";setLoggedInEmail(email);currentEmail=email;const ls=document.getElementById("login-screen");ls.classList.add("hidden");setTimeout(()=>showDashboard(),400)}
+function handleLogout(){logoutUser();currentEmail=null;document.getElementById("dashboard").style.display="none";const ls=document.getElementById("login-screen");ls.classList.remove("hidden");ls.style.display="flex";document.getElementById("login-email").value=""}
+function showDashboard(){document.getElementById("login-screen").style.display="none";document.getElementById("dashboard").style.display="block";document.getElementById("display-email").textContent=currentEmail;if(isAdmin(currentEmail)){document.getElementById("admin-badge").style.display="inline-block";document.getElementById("admin-panel-btn").style.display="inline-block"}renderCards()}
+function renderCards(){const grid=document.getElementById("cards-grid");grid.innerHTML="";for(const key in workingConfig.pages){const page=workingConfig.pages[key];const ok=hasAccessW(currentEmail,key);const card=document.createElement("a");card.className="card"+(ok?"":" locked");card.href=ok?page.url:"javascript:void(0)";if(ok)card.target="_blank";card.innerHTML='<div style="position:absolute;top:0;left:0;right:0;height:3px;background:'+page.color+';border-radius:16px 16px 0 0"></div><span class="card-lock">\u{1F512}</span><div class="card-icon">'+page.icon+'</div><div class="card-title">'+page.title+'</div><div class="card-desc">'+page.description+'</div><div class="card-status"><span class="dot" style="background:'+(ok?page.color:"#444")+'"></span><span style="color:'+(ok?page.color:"#555")+'">'+(ok?"Access Granted":"No Access")+"</span></div>";if(!ok)card.addEventListener("click",function(e){e.preventDefault();alert("You don't have access to "+page.title+". Contact your admin.")});grid.appendChild(card)}}
+function hasAccessW(e,k){if(!e)return false;e=e.toLowerCase().trim();if(workingConfig.admins.includes(e))return true;const p=workingConfig.pages[k];if(!p)return false;if(p.allowedEmails.includes("*"))return true;return p.allowedEmails.includes(e)}
+function openAdmin(){if(!isAdmin(currentEmail))return;renderAdminSections();document.getElementById("admin-modal").classList.add("active")}
+function closeAdmin(){document.getElementById("admin-modal").classList.remove("active");renderCards()}
+document.getElementById("admin-modal").addEventListener("click",function(e){if(e.target===this)closeAdmin()});
+function renderAdminSections(){const c=document.getElementById("admin-page-sections");c.innerHTML="";for(const key in workingConfig.pages){const page=workingConfig.pages[key];const s=document.createElement("div");s.className="admin-page-section";let chips="";page.allowedEmails.forEach((em,i)=>{chips+='<span class="email-chip">'+em+' <span class="remove-email" onclick="removeEmail(\''+key+"',"+i+')">x</span></span>'});s.innerHTML='<div class="admin-page-header"><span class="admin-page-title" style="color:'+page.color+'">'+page.icon+" "+page.title+'</span><span style="color:#556;font-size:12px">'+page.allowedEmails.length+' user(s)</span></div><div class="admin-email-list">'+(chips||'<span style="color:#445566;font-size:12px">No users added</span>')+'</div><div class="admin-add-row"><input type="email" id="input-'+key+'" placeholder="Enter email to grant access..." onkeydown="if(event.key===\'Enter\')addEmail(\''+key+'\')"><button class="admin-add-btn" onclick="addEmail(\''+key+"')\">+ Add</button></div>";c.appendChild(s)}}
+function addEmail(k){const input=document.getElementById("input-"+k);const email=input.value.toLowerCase().trim();if(!email||!email.includes("@")){input.style.borderColor="#ff4444";return}if(workingConfig.pages[k].allowedEmails.includes(email)){input.value="";return}workingConfig.pages[k].allowedEmails.push(email);input.value="";renderAdminSections()}
+function removeEmail(k,i){workingConfig.pages[k].allowedEmails.splice(i,1);renderAdminSections()}
+function exportConfig(){let o="const ACCESS_CONFIG = {\\n  admins: [\\n";workingConfig.admins.forEach(a=>{o+='    "'+a+'",\\n'});o+="  ],\\n  pages: {\\n";for(const k in workingConfig.pages){const p=workingConfig.pages[k];o+='    "'+k+'": {\\n';o+='      title: "'+p.title+'",\\n';o+='      description: "'+p.description+'",\\n';o+='      icon: "'+p.icon+'",\\n';o+='      color: "'+p.color+'",\\n';o+='      url: "'+p.url+'",\\n';o+="      allowedEmails: [\\n";p.allowedEmails.forEach(em=>{o+='        "'+em+'",\\n'});o+="      ]\\n    },\\n"}o+="  }\\n};\\n";navigator.clipboard.writeText(o).then(()=>{const btn=document.querySelector(".export-btn");btn.textContent="Copied!";setTimeout(()=>{btn.textContent="Copy Config to Clipboard"},2500)}).catch(()=>{const el=document.getElementById("export-output");el.textContent=o;el.style.display="block"})}
+init();
+</script>
+</body>
+</html>
